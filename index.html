@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDU 703 Decoded | The Path to Your Environmental Scan</title>
+<style>
+  :root{
+    --bg:#f3f2ee; --ink:#1c2333; --muted:#5b6472; --faint:#8b93a1;
+    --card:#ffffff; --line:#e4e3dc;
+    --navy:#16223c; --navy2:#0c1424;
+    --narrow:#6b4fa1; --gate:#b07d1a; --build:#1f7a6b; --scan:#2f5c94; --draft:#2e7d4f;
+    --narrow-l:#b6a0e0; --gate-l:#ecc163; --build-l:#4ec7ad; --scan-l:#74acea; --draft-l:#63cc8b;
+    --gold:#c79336;
+    --red:#c0392b;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Calibri,"Helvetica Neue",Arial,sans-serif;line-height:1.6;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 20px 70px;}
+  h1,h2,h3{margin:0;}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:46px 0 30px;}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--scan);font-weight:700;}
+  .hero h1{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:10px 0 6px;line-height:1.1;}
+  .hero h1 .hl{color:var(--scan);}
+  .hero .lede{font-size:17px;color:var(--muted);max-width:730px;}
+  .hero .lede b{color:var(--ink);}
+  .bigarrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;}
+  .bigarrow .stage{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:13px 15px;position:relative;}
+  .bigarrow .stage .n{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--faint);}
+  .bigarrow .stage .t{font-size:14.5px;font-weight:700;margin-top:3px;}
+  .bigarrow .stage .d{font-size:12px;color:var(--muted);margin-top:2px;}
+  .bigarrow .stage.peak{background:var(--navy);border-color:var(--navy);}
+  .bigarrow .stage.peak .n{color:var(--scan-l);}
+  .bigarrow .stage.peak .t,.bigarrow .stage.peak .d{color:#fff;}
+  .bigarrow .stage.fin{background:#2a2418;border-color:#2a2418;}
+  .bigarrow .stage.fin .n{color:var(--gate-l);}
+  .bigarrow .stage.fin .t,.bigarrow .stage.fin .d{color:#fff;}
+  .bigarrow .chev{align-self:center;color:var(--faint);font-size:20px;font-weight:800;}
+
+  /* ---------- SECTION SHELL ---------- */
+  .sec{margin-top:46px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+  .sec-head .num{font-size:13px;font-weight:800;color:#fff;background:var(--scan);
+    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    flex:0 0 26px;align-self:center;}
+  .sec-head h2{font-size:23px;font-weight:800;letter-spacing:-.01em;}
+  .sec-sub{font-size:14.5px;color:var(--muted);max-width:760px;margin:4px 0 18px;}
+
+  /* ---------- FLOW MAP DASHBOARD ---------- */
+  .dash{display:block;}
+  .map-card{background:var(--navy);border-radius:16px;padding:14px 16px 10px;
+    box-shadow:0 18px 40px -22px rgba(12,20,36,.7);}
+  .map-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 4px 12px;}
+  .map-bar .hint{font-size:12px;color:#9fb0c8;flex:1;min-width:140px;}
+  .lensbtn{font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;
+    border:1px solid #34466a;background:#1f3052;color:#cdd9ec;border-radius:20px;padding:5px 11px;}
+  .lensbtn:hover{background:#284067;}
+  .lensbtn.on{background:var(--scan-l);color:var(--navy2);border-color:var(--scan-l);}
+  .map-scroll{position:relative;overflow:hidden;width:100%;}
+  .map-canvas{position:absolute;left:50%;top:0;width:1000px;height:646px;transform-origin:top center;}
+  #ribbons{position:absolute;top:0;left:0;width:1000px;height:646px;pointer-events:none;}
+  .ribbon{fill:none;stroke-linecap:round;transition:opacity .22s,stroke-width .22s;
+    stroke-dasharray:5 9;animation:flow 3.4s linear infinite;}
+  @keyframes flow{to{stroke-dashoffset:-28;}}
+  .ribbon.lit{animation-duration:1.1s;}
+
+  .node{position:absolute;cursor:pointer;transition:transform .15s;}
+  .node:hover{transform:scale(1.035);}
+  .n-input{width:204px;height:50px;background:#fff;border-radius:9px;display:flex;
+    align-items:center;padding:0 11px 0 13px;gap:9px;border-left:5px solid var(--line);
+    box-shadow:0 3px 9px -4px rgba(0,0,0,.5);}
+  .n-input .lab{font-size:12.2px;font-weight:700;line-height:1.18;color:var(--ink);}
+  .n-input .meta{font-size:9.5px;color:var(--faint);font-weight:600;}
+  .n-input .pts{margin-left:auto;font-size:9.5px;font-weight:800;color:#fff;border-radius:5px;
+    padding:2px 5px;white-space:nowrap;}
+  .node.dim{opacity:.26;filter:saturate(.5);}
+  .node.sel .n-input{outline:3px solid var(--scan-l);outline-offset:1px;}
+
+  .n-hub{border-radius:50%;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;color:#fff;}
+  .n-hub .ht{font-weight:800;line-height:1.12;}
+  .n-hub .hs{font-weight:600;opacity:.85;}
+  .hub-scan{width:178px;height:178px;background:radial-gradient(circle at 38% 32%,#4d7fbe,#244c80);
+    box-shadow:0 0 0 8px rgba(116,172,234,.16),0 0 38px 4px rgba(116,172,234,.45);}
+  .hub-scan .ht{font-size:18px;} .hub-scan .hs{font-size:10.5px;letter-spacing:.06em;}
+  .hub-scan .hk{font-size:9.5px;font-weight:800;letter-spacing:.13em;color:var(--scan-l);}
+  .hub-chap{width:150px;height:150px;background:radial-gradient(circle at 38% 32%,#caa24f,#9a6f23);
+    box-shadow:0 0 0 7px rgba(199,147,54,.16),0 0 32px 3px rgba(199,147,54,.4);}
+  .hub-chap .ht{font-size:15.5px;} .hub-chap .hs{font-size:10px;}
+  .hub-chap .hk{font-size:9px;font-weight:800;letter-spacing:.12em;color:#f0d49a;}
+  .node.sel .n-hub{outline:4px solid #fff;outline-offset:3px;}
+
+  .n-sec{width:172px;min-height:44px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+    border-radius:8px;padding:7px 10px;display:flex;align-items:center;gap:8px;}
+  .n-sec .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex:0 0 9px;}
+  .n-sec .lab{font-size:11.6px;font-weight:700;color:#e8ecf3;line-height:1.2;}
+  .node.sel .n-sec{background:rgba(199,147,54,.24);border-color:var(--gold);}
+
+  .col-cap{position:absolute;font-size:10px;font-weight:800;letter-spacing:.1em;
+    text-transform:uppercase;color:#7f90ab;}
+
+  /* detail panel */
+  .detail{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:0;overflow:hidden;margin-top:16px;}
+  .dt-top{padding:16px 20px 14px;color:#fff;}
+  .dt-kicker{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.92;}
+  .dt-title{font-size:19px;font-weight:800;margin-top:3px;line-height:1.18;}
+  .dt-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;}
+  .dt-tag{font-size:10.5px;font-weight:700;background:rgba(255,255,255,.2);
+    border-radius:20px;padding:3px 9px;}
+  .dt-body{padding:16px 20px 20px;}
+  .dt-block{margin-bottom:15px;}
+  .dt-block:last-child{margin-bottom:0;}
+  @media(min-width:900px){
+    .dt-body{column-count:2;column-gap:30px;}
+    .dt-block{break-inside:avoid;-webkit-column-break-inside:avoid;}
+  }
+  .dt-h{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+    margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+  .dt-h .ic{font-size:13px;}
+  .dt-p{font-size:13.6px;color:#33404f;}
+  .dt-p.trap{background:#fcf1e4;border-left:3px solid var(--gate);border-radius:0 7px 7px 0;
+    padding:8px 11px;color:#6e4f18;font-size:13px;}
+  .dt-feeds{background:#eaf1fa;border-radius:9px;padding:10px 12px;font-size:13.2px;color:#234063;}
+  .land{display:flex;gap:6px;flex-wrap:wrap;}
+  .land .lc{font-size:11px;font-weight:700;background:#f3eede;color:#7a5a1a;
+    border:1px solid #e7d9b3;border-radius:6px;padding:3px 8px;cursor:pointer;}
+  .land .lc:hover{background:#ebe2c5;}
+  .rdg{border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:7px;}
+  .rdg:last-child{margin-bottom:0;}
+  .rdg .rc{font-size:12.3px;font-weight:700;color:var(--ink);}
+  .rdg .rd{font-size:12.2px;color:var(--muted);margin-top:2px;}
+  .dt-empty{padding:36px 22px;text-align:center;color:var(--muted);font-size:13.5px;}
+  .dt-empty .big{font-size:34px;margin-bottom:8px;}
+
+  /* ---------- SCOPING FUNNEL ---------- */
+  .funnel-wrap{display:grid;grid-template-columns:.92fr 1.08fr;gap:18px;align-items:start;}
+  .funnel-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;}
+  .fn-ctrls{display:flex;gap:8px;margin-bottom:14px;align-items:center;}
+  .fn-btn{font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;border-radius:8px;
+    padding:7px 13px;border:1px solid var(--line);background:#fff;color:var(--ink);}
+  .fn-btn:hover{background:var(--bg);}
+  .fn-btn.play{background:var(--scan);color:#fff;border-color:var(--scan);}
+  .fn-btn.play:hover{background:#244c80;}
+  .fn-count{margin-left:auto;font-size:12px;color:var(--faint);font-weight:700;}
+  .funnel{display:flex;flex-direction:column;gap:5px;align-items:center;}
+  .fband{border-radius:8px;padding:9px 10px;cursor:pointer;text-align:center;
+    transition:all .3s cubic-bezier(.4,0,.2,1);border:2px solid transparent;color:#fff;
+    display:flex;align-items:center;justify-content:center;gap:7px;}
+  .fband .fnum{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.28);
+    font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 20px;}
+  .fband .ftxt{font-size:12px;font-weight:700;line-height:1.15;}
+  .fband.active{transform:scale(1.04);box-shadow:0 6px 16px -6px rgba(0,0,0,.45);
+    border-color:rgba(255,255,255,.85);}
+  .fband:not(.active){opacity:.62;}
+  .fband:not(.active):hover{opacity:.85;}
+
+  .fn-detail{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;}
+  .fn-stage-k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);}
+  .fn-stage-t{font-size:18px;font-weight:800;margin:2px 0 12px;}
+  .probcard{border-radius:12px;padding:14px 15px;transition:all .35s;border:2px solid;}
+  .probcard .pstatus{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+    display:flex;align-items:center;gap:6px;margin-bottom:7px;}
+  .probcard .ptext{font-size:14px;font-weight:600;line-height:1.5;}
+  .scopemeter{margin:13px 0 4px;}
+  .scopemeter .sm-lab{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--faint);display:flex;justify-content:space-between;margin-bottom:4px;}
+  .sm-track{height:9px;background:#eceae2;border-radius:6px;overflow:hidden;}
+  .sm-fill{height:100%;border-radius:6px;transition:width .4s,background .4s;}
+  .fn-changed{font-size:13.3px;color:#33404f;margin:13px 0;}
+  .fn-changed b{color:var(--ink);}
+  .fn-ask{background:var(--bg);border-radius:9px;padding:10px 12px;margin-bottom:12px;}
+  .fn-ask .fa-h{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--narrow);margin-bottom:4px;}
+  .fn-ask ul{margin:0;padding-left:17px;}
+  .fn-ask li{font-size:12.7px;color:#3d2e5c;margin-bottom:3px;}
+  .fn-rdg-h{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:6px;}
+
+  /* ---------- JARGON ---------- */
+  .jar-grid{display:flex;gap:8px;flex-wrap:wrap;}
+  .jchip{font-family:inherit;font-size:12.7px;font-weight:700;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:22px;padding:8px 14px;transition:all .15s;}
+  .jchip:hover{border-color:var(--scan);color:var(--scan);}
+  .jchip.on{background:var(--scan);color:#fff;border-color:var(--scan);}
+  .jpanel{margin-top:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:0;overflow:hidden;min-height:96px;}
+  .jpanel .jp-term{background:var(--navy);color:#fff;padding:11px 18px;font-size:15px;font-weight:800;}
+  .jpanel .jp-body{padding:14px 18px;}
+  .jpanel .jp-plain{font-size:14.5px;color:var(--ink);font-weight:600;}
+  .jpanel .jp-why{font-size:13px;color:var(--muted);margin-top:7px;}
+  .jpanel .jp-why b{color:var(--build);}
+
+  /* ---------- FOOTER ---------- */
+  footer{margin-top:50px;padding-top:22px;border-top:1px solid var(--line);}
+  .ftgrid{display:flex;gap:30px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);}
+  .ftgrid b{color:var(--ink);}
+  .ft-note{margin-top:14px;background:#fcf1e4;border:1px solid #ecdcb6;border-left:4px solid var(--gate);
+    border-radius:9px;padding:12px 15px;font-size:12.7px;color:#6e4f18;}
+  .disclaimer{margin-top:12px;font-size:11.3px;color:var(--faint);font-style:italic;}
+
+  @media(max-width:880px){
+    .dash{grid-template-columns:1fr;}
+    .funnel-wrap{grid-template-columns:1fr;}
+    .detail{position:static;}
+    .hero h1{font-size:30px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <div class="kicker">EDU 703 &middot; Applied Antiracist Methods I &middot; Summer 2026</div>
+    <h1>The whole course leads to <span class="hl">one thing</span>.</h1>
+    <p class="lede">Twelve weeks, twenty readings, eight major assignments. It looks like a pile.
+      It is not. Every piece is building one deliverable: your <b>Environmental Scan</b>. The scan
+      then becomes your <b>PoP Chapter</b>. This is not a syllabus. It is the course taken apart so
+      you can see how it actually works. Click anything.</p>
+    <div class="bigarrow">
+      <div class="stage"><div class="n">WEEKS 1-3</div><div class="t">Narrow your focus</div>
+        <div class="d">Turn a topic into a real problem.</div></div>
+      <div class="chev">&rsaquo;</div>
+      <div class="stage"><div class="n">WEEKS 4-5</div><div class="t">Test the gate</div>
+        <div class="d">Prove the problem is scannable.</div></div>
+      <div class="chev">&rsaquo;</div>
+      <div class="stage"><div class="n">WEEKS 6-8</div><div class="t">Build the scan</div>
+        <div class="d">Map the system. Plan the data.</div></div>
+      <div class="chev">&rsaquo;</div>
+      <div class="stage peak"><div class="n">WEEK 9</div><div class="t">&#9733; Environmental Scan</div>
+        <div class="d">You run it. Milestone one.</div></div>
+      <div class="chev">&rsaquo;</div>
+      <div class="stage fin"><div class="n">SEP 14</div><div class="t">&#9733; PoP Chapter</div>
+        <div class="d">The scan, written up. Milestone two.</div></div>
+    </div>
+  </div>
+
+  <!-- ================= 1. CONNECTION MAP ================= -->
+  <div class="sec">
+    <div class="sec-head"><span class="num">1</span><h2>The connection map</h2></div>
+    <p class="sec-sub">Every assignment on the left flows into the Environmental Scan. The scan flows
+      into the chapter. The chapter fans out into the sections you have to write. Hover a node to
+      trace its path. Click it to unpack what it actually is and what you actually do.</p>
+    <div class="dash">
+      <div class="map-card">
+        <div class="map-bar">
+          <span class="hint">Hover to trace &middot; click to open</span>
+          <button class="lensbtn on" data-lens="all">Show all</button>
+          <button class="lensbtn" data-lens="scan">Into the Scan</button>
+          <button class="lensbtn" data-lens="chapter">Into the Chapter</button>
+        </div>
+        <div class="map-scroll" id="mapScroll">
+          <div class="map-canvas" id="mapCanvas">
+            <svg id="ribbons" xmlns="http://www.w3.org/2000/svg"></svg>
+            <!-- nodes injected by JS -->
+          </div>
+        </div>
+      </div>
+      <div class="detail" id="detail"><!-- injected --></div>
+    </div>
+  </div>
+
+  <!-- ================= 2. SCOPING FUNNEL ================= -->
+  <div class="sec">
+    <div class="sec-head"><span class="num">2</span><h2>Watch a topic become a scan</h2></div>
+    <p class="sec-sub">The hardest move in EDU 703 is turning a vague topic into a problem you can
+      actually scan. Here it is in slow motion. Follow one real example, a middle school
+      assistant principal scoping disproportionate discipline, through all seven steps. Press play,
+      or click any band of the funnel.</p>
+    <div class="funnel-wrap">
+      <div class="funnel-card">
+        <div class="fn-ctrls">
+          <button class="fn-btn play" id="fnPlay">&#9658; Play</button>
+          <button class="fn-btn" id="fnPrev">&#8249; Back</button>
+          <button class="fn-btn" id="fnNext">Next &#8250;</button>
+          <span class="fn-count" id="fnCount">1 / 7</span>
+        </div>
+        <div class="funnel" id="funnel"></div>
+      </div>
+      <div class="fn-detail" id="fnDetail"><!-- injected --></div>
+    </div>
+  </div>
+
+  <!-- ================= 3. JARGON DECODER ================= -->
+  <div class="sec">
+    <div class="sec-head"><span class="num">3</span><h2>Decode the jargon</h2></div>
+    <p class="sec-sub">Half of feeling lost in a doctoral course is the vocabulary. Tap any term for
+      what it actually means, in one plain sentence, and why you should care.</p>
+    <div class="jar-grid" id="jarGrid"></div>
+    <div class="jpanel" id="jarPanel"></div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div class="ftgrid">
+      <div><b>Instructor</b><br>Dr. William N. Thomas IV<br>wthomas@american.edu</div>
+      <div><b>Open Office Hours</b><br>Thursdays 7:00pm<br>or by appointment</div>
+      <div><b>Alumni Coach</b><br>Dr. Brianna Nargiso-Newton<br>brianna.nargiso@gmail.com</div>
+      <div><b>Two hard deadlines</b><br>Incomplete request: Jul 12, 2026<br>PoP Chapter Draft: Sep 14, 2026</div>
+    </div>
+    <div class="ft-note"><b>One thing this map does not show:</b> Engagement and Attendance is worth
+      800 points, roughly 40 percent of your grade, across Weeks 1 to 8. It is not a submitted
+      assignment, so it is not a node above. It is still the largest single piece of your grade.
+      Show up, and come ready to think out loud.</div>
+    <p class="disclaimer">A study aid for EDU 703 students. The official syllabus and Dr. Thomas's
+      instructions govern in any case of conflict. Confirm all dates and point values against the
+      syllabus.</p>
+  </footer>
+
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+
+/* chapter sections (right column) */
+const SECTIONS = [
+  {id:"positionality", label:"Positionality &amp; Researcher Lens"},
+  {id:"problem",       label:"Problem of Practice Statement"},
+  {id:"system",        label:"System &amp; Root-Cause Analysis"},
+  {id:"policy",        label:"Policy &amp; Governance Context"},
+  {id:"lit",           label:"Literature Base"},
+  {id:"method",        label:"Scan Design &amp; Methods"},
+  {id:"findings",      label:"Findings &amp; What Comes Next"}
+];
+
+/* the assignments that flow into the scan */
+const INPUTS = [
+  {id:"sim", label:"Updated Social Identity Map", phase:"narrow", due:"Due June 4", pts:"100 pts",
+   sections:["positionality"],
+   decode:"A picture of who you are and how your identities position you as a researcher. Not a personality quiz. A map of the lenses you cannot take off.",
+   action:"Revise an earlier identity map. Add what has shifted. Mark which identities give you access in your research setting and which create distance from it.",
+   trap:"It is tempting to make this tidy and flattering. The version that helps you is the uncomfortable one.",
+   feeds:"Your scan is only as honest as your awareness of your own blind spots. This names them before they quietly bend your data.",
+   readings:[
+     {rc:"Milner (2007). Researcher Positionality.",
+      rd:"Names three kinds of danger: what you see, what you do not see, and what you cannot yet imagine. Core idea: your race and culture decide what you notice."}]},
+
+  {id:"memo", label:"Racial Memory Memo", phase:"narrow", due:"Due June 11", pts:"200 pts",
+   sections:["positionality"],
+   decode:"A one-page memo built from a single real memory about race, and what that memory reveals about you as a researcher.",
+   action:"Pick one concrete memory and stay inside it. One page, single-spaced. Interrogate the memory, do not just retell it.",
+   trap:"A summary of your whole life is not a memory. Specificity is the entire assignment.",
+   feeds:"It turns positionality from an abstraction into something usable, so you can name your slant before you collect a single piece of data.",
+   readings:[
+     {rc:"Milner (2007). Researcher Positionality.",
+      rd:"The framework you use to read your own memory: which dangers it exposes."},
+     {rc:"Rabaka (2013). Du Bois and Critical Race Studies.",
+      rd:"Traces race scholarship back to Du Bois, double consciousness and the color line. Gives your memory historical weight."}]},
+
+  {id:"comp", label:"Program Competencies Self-Assessment", phase:"narrow", due:"Due June 11", pts:"100 pts",
+   sections:["positionality"],
+   decode:"An honest rating of yourself against the skills your Ed.D. program says you must be able to demonstrate.",
+   action:"Read pages 8 to 9 of the EdD Handbook. Rate yourself against each competency. Be honest about the low marks.",
+   trap:"Rating yourself high everywhere wastes the exercise. The low scores are the point.",
+   feeds:"It shows the gap between where you are and what the chapter must prove. Your low scores become your summer to-do list.",
+   readings:[
+     {rc:"EdD Handbook, Program Competencies (pp. 8-9).",
+      rd:"The actual rubric. Reading it tells you what the scan and the chapter must ultimately prove you can do."}]},
+
+  {id:"ecs", label:"Essential Conditions Scan", phase:"gate", due:"Due June 18", pts:"100 pts",
+   sections:["method","findings"],
+   decode:"A graphic organizer that scans your setting for the conditions improvement work needs. Think of it as a practice run of the real scan.",
+   action:"Fill in the organizer for your own setting. Treat every gap you find as a finding, not a personal failure.",
+   trap:"Do not rush it as busywork. The moves you make here are the moves you repeat at full scale in Week 9.",
+   feeds:"This is a scan, just a smaller one. It is the rehearsal. If it feels hard now, that is the point of doing it now.",
+   readings:[
+     {rc:"Supovitz &amp; D'Auria (2020). Learning for Leadership.",
+      rd:"A leadership framework that names the conditions a system needs before it can change, which is exactly what this organizer hunts for."}]},
+
+  {id:"rqs", label:"Draft Research Questions", phase:"gate", due:"Due June 25", pts:"Process step",
+   sections:["problem"],
+   decode:"The questions that will drive your inquiry. The course wants improvement questions: what specifically in the system produces this outcome?",
+   action:"Refine the Week 4 brainstorm into a tight draft. Aim for questions a scan can actually answer.",
+   trap:"A research question explores. An improvement question targets one fixable part of a system. You want the second kind.",
+   feeds:"These questions tell the scan what to look for. Vague questions produce a vague scan.",
+   readings:[]},
+
+  {id:"fish", label:"Fishbone / Problem Tree", phase:"build", due:"Due July 2", pts:"100 pts",
+   sections:["system"],
+   decode:"A cause-and-effect diagram. You draw the problem, then trace its causes back to their roots.",
+   action:"Map the causes. Push past the obvious first layer. The real root is rarely where you first look.",
+   trap:"Stopping at surface causes gives you a scan that studies symptoms.",
+   feeds:"It makes the system visible on one page. You cannot scan a system you have not mapped.",
+   readings:[
+     {rc:"Perry et al. Ch. 3, Figure 3.2. System Improvement Map.",
+      rd:"Splits any system into four quadrants: processes, information, the human side, and governance. Your fishbone should reach all four."}]},
+
+  {id:"pdsa", label:"4P PDSA Plan", phase:"build", due:"Due July 2", pts:"200 pts",
+   sections:["method"],
+   decode:"A Plan-Do-Study-Act template with a real data-collection timeline. It turns your system map into a plan with dates attached.",
+   action:"Decide what you will collect, from whom, and when. Lock data access before you lock the timeline.",
+   trap:"A plan with no confirmed data access is a wish. Access is what quietly kills summer scans.",
+   feeds:"This is the blueprint of the scan itself. In Week 9, the scan is simply this plan, executed.",
+   readings:[
+     {rc:"Jordan &amp; Kapoor (2016). Re-politicizing PAR.",
+      rd:"Argues research must stay accountable to the community it serves. The case for designing the scan with people, not just about them."},
+     {rc:"Participatory Action Research / Action Research overview.",
+      rd:"Plain-language vocabulary for the PDSA cycle and for framing the scan as one turn of inquiry, not a one-time study."}]},
+
+  {id:"policy", label:"Policy Review Memo", phase:"build", due:"Due July 9", pts:"200 pts",
+   sections:["policy"],
+   decode:"Memo number two. You take a policy that shapes your practice and read it through a structural-racism lens.",
+   action:"Pick a policy you can actually quote. Analyze it as a racialized system, not a neutral document.",
+   trap:"Choosing a policy you cannot get the text of. Real analysis needs the words in front of you.",
+   feeds:"It covers the governance quadrant of your system map, the part practitioners most often skip and the part that often holds the real lever.",
+   readings:[
+     {rc:"Powell et al. Confronting Structural Racism in Policy.",
+      rd:"A framework for spotting structural racism inside research and policy. The analytic engine of this memo."},
+     {rc:"Center for American Progress. Fighting Systemic Racism in K-12.",
+      rd:"A model of naming a racist policy or practice plainly, in writing."},
+     {rc:"Learning for Justice. Is My School Racist?",
+      rd:"A practical audit tool. A working model for your own scan instrument."}]},
+
+  {id:"bib", label:"Annotated Bibliography", phase:"build", due:"Due July 16", pts:"200 pts",
+   sections:["lit"],
+   decode:"Two annotated bibliographies, one on antiracist education and one on your policy area. Annotated means you interrogate each source, not just summarize it.",
+   action:"Build both bibs. For each source, push on it: what does it claim, what does it leave out?",
+   trap:"Summarizing instead of interrogating. The doctoral move is critical engagement, not a book report.",
+   feeds:"It is the evidence that your problem is real beyond your own building, and it becomes the literature base of the chapter.",
+   readings:[
+     {rc:"Ravitch &amp; Carl, Ch. 4 &amp; 5.",
+      rd:"Reflexivity and a catalogue of data-collection methods. The methodological toolkit you draw on while building the bib and the scan."}]}
+];
+
+/* the two hubs */
+const SCAN = {
+  id:"scan", kind:"hub",
+  decode:"A structured, evidence-gathering look at your setting, run before anyone proposes a fix. You collect data across the whole system: its processes, its records, its people, and its policies.",
+  why:"This is the destination of the entire first half of EDU 703. Weeks 1 to 8 exist to make this week possible. Skip the preparation and the scan collects the wrong things, or nothing you can use.",
+  produces:"The evidence base for everything that follows: your findings, your population focus, and the spine of the PoP chapter.",
+  truth:"If Steps 1 through 7 of the scoping work were done well, Week 9 is execution, not invention. The scan does not ask you to be brilliant on the spot. It asks you to run a plan you already built."
+};
+const CHAPTER = {
+  id:"chapter", kind:"hub",
+  decode:"The written Problem of Practice chapter, drafted in APA and emailed to Dr. Thomas. It carries the scan findings into a formal argument.",
+  why:"Milestone two, and the reason the course exists. It counts toward Residency credit and anchors your September presentation.",
+  produces:"A defensible chapter you carry into Residency and build on for the rest of the program.",
+  truth:"This is assembly, not invention. If you kept every assignment and let each one feed forward, the chapter is already mostly written. The sections below are filled by work you have already done."
+};
+
+/* scoping funnel: 7 steps, discipline worked example */
+const FUNNEL = [
+  {k:"Step 1", t:"Start from your practice",
+   prob:"“I want to study school climate at my school.”",
+   status:"A topic, not a problem", color:"var(--red)", bg:"#fbecea", border:"#e7b9b3",
+   scope:14,
+   changed:"She stops reaching for a comfortable topic. She starts from what she actually signs off on every day: office discipline referrals.",
+   ask:["Where is the setting you can truly observe and influence?","What problem do you keep returning to in your real work?"],
+   readings:[
+     {rc:"Perry, Zambo &amp; Crow, Ch. 1-3.",
+      rd:"Defines a Problem of Practice as persistent, specific, and embedded in your work. You name a problem, you do not pick a topic."},
+     {rc:"Hinnant-Crawford, Ch. 2.",
+      rd:"Improvement science starts problem-specific and user-centered: what exactly is wrong, and for whom?"}]},
+
+  {k:"Step 2", t:"Funnel to the local problem",
+   prob:"Overarching: exclusionary discipline removes students of color from class. Locally: Black boys in grades 6 to 8 receive willful-defiance referrals about three times the rate of white peers, and 70% come from 5 of 32 teachers.",
+   status:"Narrowing", color:"var(--gate)", bg:"#fcf3e0", border:"#e8d09a",
+   scope:34,
+   changed:"A huge topic funnels down to a local problem that has a place, a population, and a number. Broad feels safe. Broad is unscannable.",
+   ask:["What is the broad version of your problem?","What does it look like, with hard specifics, in your building?"],
+   readings:[
+     {rc:"Perry et al., Ch. 3, Figure 3.3.",
+      rd:"The three-level funnel: overarching area, then wicked problem, then local problem. You can only scan the local one."}]},
+
+  {k:"Step 3", t:"Run the antiracist gut check",
+   prob:"“A referral practice that produces a racial gap in grades 6 to 8.”",
+   status:"Race named, practice is the subject", color:"var(--gate)", bg:"#fcf3e0", border:"#e8d09a",
+   scope:48,
+   changed:"The grammar of the sentence changes. The practice, not the students, becomes the subject. Race is named out loud instead of hidden in words like “behavior gap.”",
+   ask:["Is race named, or hidden in race-neutral language?","Is the disparity a glitch, or the system working as designed?"],
+   readings:[
+     {rc:"Ladson-Billings (2013). CRT: What it is not.",
+      rd:"The symbiosis thesis: a racial disparity is often the system performing exactly as built. Frame it as a glitch and your scan just hunts bad apples."},
+     {rc:"Dei (2005 &amp; 2013). Anti-racist research / CART.",
+      rd:"Anti-racist research shares interpretive power with the affected community. They are theorists of their experience, not data to extract."},
+     {rc:"Nasir &amp; Hand (2006). Sociocultural perspectives.",
+      rd:"Learning is cultural and situated. Keeps you from quietly relocating the problem into the students themselves."}]},
+
+  {k:"Step 4", t:"Test against the gate",
+   prob:"Urgent. Actionable. Feasible. Strategic. Tied to specific practices. Forward-looking. Six criteria, six passes.",
+   status:"Passes the gate", color:"var(--build)", bg:"#e2f1ee", border:"#a9d8ce",
+   scope:60,
+   changed:"The problem is tested against six hard criteria. Fail one and you go back and narrow. This problem clears all six, so it earns the right to become a scan.",
+   ask:["Can you defend all six criteria out loud, with evidence?","Which criterion is weakest, and what would fix it?"],
+   readings:[
+     {rc:"Perry et al., Ch. 3, Table 3.3 (adapted from Mintrop, 2016).",
+      rd:"The Actionable PoP scorecard. Six criteria decide whether a narrowed problem can actually become a real project."}]},
+
+  {k:"Step 5", t:"See the system",
+   prob:"Four quadrants mapped: processes (the referral form, the discipline matrix), information (who runs disaggregated reports), the human side (teacher discretion and bias), governance (the code of conduct, the state statute).",
+   status:"System mapped", color:"var(--build)", bg:"#e2f1ee", border:"#a9d8ce",
+   scope:72,
+   changed:"The problem is no longer a thing students do. It is a system with four moving parts, and each part becomes a place the scan will look.",
+   ask:["What formal processes produce the outcome?","What data exists, and who holds it?"],
+   readings:[
+     {rc:"Perry et al., Ch. 3, Figure 3.2.",
+      rd:"The System Improvement Map: four quadrants. Mapping all four stops you from jumping straight to a solution."},
+     {rc:"Hinnant-Crawford, Ch. 2 (Deming).",
+      rd:"Appreciation for a system. You cannot improve, or scan, what you have not mapped."},
+     {rc:"Thomas IV &amp; DeCuir (2025). Critical ethnography.",
+      rd:"Shows observation itself can be an antiracist method, and a credible data source for the scan."}]},
+
+  {k:"Step 6", t:"Define what you will scan",
+   prob:"Improvement question: what specifically in our referral process produces the racial gap? Data: one year of disaggregated referral data, 8 to 10 student interviews, 6 teachers, classroom observation, document review.",
+   status:"Scan defined", color:"var(--scan)", bg:"#e7eff8", border:"#a9c4e4",
+   scope:85,
+   changed:"The system map becomes a data plan: one improvement question, named sources, and confirmed access. This is the moment the scan stops being an idea.",
+   ask:["What is your improvement question, in one sentence?","Who controls access to each data source?"],
+   readings:[
+     {rc:"Ravitch &amp; Carl, Ch. 4 &amp; 5.",
+      rd:"Reflexivity and a full catalogue of data-collection methods. The practical toolkit for the scan."},
+     {rc:"Esposito &amp; Evans-Winters (2021). Intersectional qualitative research.",
+      rd:"Build more than one axis of identity into the data plan, instead of treating race as a single variable."}]},
+
+  {k:"Step 7", t:"Pressure test the scope",
+   prob:"“Willful-defiance referral practices in grades 6 to 8.” Specific enough to scan in one summer. Broad enough to matter to the whole school.",
+   status:"Scannable", color:"var(--draft)", bg:"#e4f2e9", border:"#a9d6ba",
+   scope:100,
+   changed:"Too broad fixes nothing. Too narrow matters to no one. This scope is right-sized, and the scan can finally begin.",
+   ask:["Is the scope too broad to finish in one summer?","Can you name the specific practices in a single sentence?"],
+   readings:[
+     {rc:"Perry et al., Ch. 3, with Bryk et al. (2015).",
+      rd:"Right-sizing: get very clear about the specific problem before you commit a whole summer to scanning it."}]}
+];
+
+/* jargon decoder */
+const JARGON = [
+  {t:"Problem of Practice", p:"A real, specific problem stuck in your actual workplace.",
+   why:"Not a research topic you picked from interest. Something already going wrong where you work and have influence."},
+  {t:"Environmental Scan", p:"A structured look at your setting to gather evidence about a problem before anyone proposes a fix.",
+   why:"It is the heart of EDU 703. The whole first half of the course exists to prepare you to run one."},
+  {t:"Positionality", p:"How who you are, your race, class, role, and history, shapes what you notice and what you miss.",
+   why:"An unexamined position bends your data without you knowing. Weeks 2 and 3 exist to surface yours."},
+  {t:"Reflexivity", p:"The ongoing habit of catching yourself shaping the data, and accounting for it.",
+   why:"Positionality is the noun. Reflexivity is the verb: the practice you keep up while collecting data."},
+  {t:"Improvement Science", p:"A disciplined way to study and fix a specific problem in a system, in small tested cycles.",
+   why:"It is one of the two engines of this course. It gives you the funnel, the system map, and the PDSA cycle."},
+  {t:"Wicked problem", p:"A messy problem with tangled causes and no clean solution.",
+   why:"Most real education problems are wicked. Naming yours as wicked is the middle level of the scoping funnel."},
+  {t:"Improvement question", p:"A question that targets one fixable part of a system.",
+   why:"Different from a research question, which explores or explains. The scan needs the targeted kind."},
+  {t:"System Improvement Map", p:"A four-part view of a system: its processes, its data, its people, and its policies.",
+   why:"You build one as your Fishbone. It tells the scan every quadrant it needs to gather data in."},
+  {t:"Solutionitis", p:"Jumping to a fix before you understand the problem.",
+   why:"The single thing the environmental scan exists to prevent. Map first, solve never, in this course."},
+  {t:"Actionable PoP", p:"A problem narrowed enough that you can actually study and move it in the time you have.",
+   why:"Step 4 is a hard gate. If your problem is not actionable, you go back and narrow before summer."},
+  {t:"PDSA", p:"Plan, Do, Study, Act. One small, tested cycle of an improvement.",
+   why:"Your 4P PDSA assignment is the blueprint for the scan: what data, from whom, by when."},
+  {t:"Participatory Action Research", p:"Research done with the affected community, not just about them.",
+   why:"It is why your scan should let stakeholders help shape it, not just supply data to it."},
+  {t:"Critical Race Theory", p:"A lens that treats racism as built into systems and structures, not just individual prejudice.",
+   why:"It is what makes this an antiracist methods course. It pushes you to scan the system, not the students."},
+  {t:"Symbiosis thesis", p:"Ladson-Billings' point that a racial disparity is often the system working as designed.",
+   why:"If you believe it, your scan interrogates the system. If you do not, your scan just hunts bad actors."},
+  {t:"Laboratory of Practice", p:"The real setting you can observe, gather data in, and actually influence.",
+   why:"No Laboratory of Practice, no scan. Step 1 of scoping is confirming you have one."},
+  {t:"Triangulation", p:"Confirming a finding by checking it against more than one source of data.",
+   why:"A strong scan triangulates: local data, interviews, observation, and documents, not just one of them."}
+];
+
+/* ===================== LAYOUT GEOMETRY ===================== */
+const CW=1000, CH=646;
+const IN_X=24, IN_W=204, IN_H=50;
+const inCount=INPUTS.length;
+const inGap=14;
+const inBlock=inCount*IN_H+(inCount-1)*inGap;
+const inTop0=(CH-inBlock)/2;
+function inputXY(i){ const top=inTop0+i*(IN_H+inGap); return {top:top, cy:top+IN_H/2}; }
+const SCAN_C={x:486,y:323,d:178};
+const CHAP_C={x:702,y:323,d:150};
+const SEC_X=812, SEC_W=172, SEC_H=46, secGap=20;
+const secBlock=SECTIONS.length*SEC_H+(SECTIONS.length-1)*secGap;
+const secTop0=(CH-secBlock)/2;
+function secXY(i){ const top=secTop0+i*(SEC_H+secGap); return {top:top, cy:top+SEC_H/2}; }
+
+const PHASE_C={narrow:"#6b4fa1",gate:"#b07d1a",build:"#1f7a6b"};
+const PHASE_L={narrow:"#b6a0e0",gate:"#ecc163",build:"#4ec7ad"};
+
+/* ===================== BUILD MAP ===================== */
+const canvas=document.getElementById("mapCanvas");
+const svg=document.getElementById("ribbons");
+let selId=null, lens="all";
+
+function path(x1,y1,x2,y2){
+  const dx=(x2-x1)*0.5;
+  return `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
+}
+
+/* ribbons: input->scan, scan->chapter, chapter->section */
+function buildRibbons(){
+  let s="";
+  INPUTS.forEach((inp,i)=>{
+    const a=inputXY(i);
+    const tx=SCAN_C.x-SCAN_C.d/2+14;
+    const ty=SCAN_C.y+(i-(inCount-1)/2)*15;
+    s+=`<path class="ribbon" id="rib-${inp.id}" data-from="${inp.id}" data-to="scan"
+      d="${path(IN_X+IN_W,a.cy,tx,ty)}" stroke="${PHASE_L[inp.phase]}" stroke-width="3"></path>`;
+  });
+  /* scan -> chapter */
+  s+=`<path class="ribbon" id="rib-scanchap" data-from="scan" data-to="chapter"
+     d="${path(SCAN_C.x+SCAN_C.d/2-12,SCAN_C.y,CHAP_C.x-CHAP_C.d/2+12,CHAP_C.y)}"
+     stroke="#74acea" stroke-width="9"></path>`;
+  /* chapter -> sections */
+  SECTIONS.forEach((sec,j)=>{
+    const b=secXY(j);
+    const fx=CHAP_C.x+CHAP_C.d/2-12;
+    const fy=CHAP_C.y+(j-(SECTIONS.length-1)/2)*12;
+    s+=`<path class="ribbon" id="rib-sec-${sec.id}" data-from="chapter" data-to="${sec.id}"
+      d="${path(fx,fy,SEC_X,b.cy)}" stroke="#d8b25e" stroke-width="3"></path>`;
+  });
+  svg.innerHTML=s;
+}
+
+function buildNodes(){
+  /* column captions */
+  const caps=[
+    {x:IN_X+6,y:inTop0-26,t:"Your 9 assignments"},
+    {x:SCAN_C.x-SCAN_C.d/2+8,y:SCAN_C.y-SCAN_C.d/2-26,t:"Milestone 1"},
+    {x:CHAP_C.x-CHAP_C.d/2+8,y:CHAP_C.y-CHAP_C.d/2-26,t:"Milestone 2"},
+    {x:SEC_X+6,y:secTop0-26,t:"Your chapter, section by section"}
+  ];
+  caps.forEach(c=>{
+    const d=document.createElement("div");
+    d.className="col-cap"; d.style.left=c.x+"px"; d.style.top=c.y+"px"; d.textContent=c.t;
+    canvas.appendChild(d);
+  });
+
+  /* input nodes */
+  INPUTS.forEach((inp,i)=>{
+    const a=inputXY(i);
+    const n=document.createElement("div");
+    n.className="node n-input-wrap"; n.dataset.id=inp.id;
+    n.style.left=IN_X+"px"; n.style.top=a.top+"px";
+    const ptsColor = inp.pts==="Process step" ? "#8b93a1" : PHASE_C[inp.phase];
+    n.innerHTML=`<div class="n-input" style="border-left-color:${PHASE_C[inp.phase]}">
+      <div><div class="lab">${inp.label}</div><div class="meta">${inp.due}</div></div>
+      <span class="pts" style="background:${ptsColor}">${inp.pts.replace(" pts","")}</span>
+    </div>`;
+    wireNode(n,inp.id);
+    canvas.appendChild(n);
+  });
+
+  /* scan hub */
+  const sc=document.createElement("div");
+  sc.className="node"; sc.dataset.id="scan";
+  sc.style.left=(SCAN_C.x-SCAN_C.d/2)+"px"; sc.style.top=(SCAN_C.y-SCAN_C.d/2)+"px";
+  sc.innerHTML=`<div class="n-hub hub-scan">
+    <div class="hk">WEEK 9</div><div class="ht">Environmental<br>Scan</div>
+    <div class="hs">everything flows here</div></div>`;
+  wireNode(sc,"scan"); canvas.appendChild(sc);
+
+  /* chapter hub */
+  const ch=document.createElement("div");
+  ch.className="node"; ch.dataset.id="chapter";
+  ch.style.left=(CHAP_C.x-CHAP_C.d/2)+"px"; ch.style.top=(CHAP_C.y-CHAP_C.d/2)+"px";
+  ch.innerHTML=`<div class="n-hub hub-chap">
+    <div class="hk">SEP 14</div><div class="ht">PoP Chapter<br>Draft</div>
+    <div class="hs">the scan, written</div></div>`;
+  wireNode(ch,"chapter"); canvas.appendChild(ch);
+
+  /* section nodes */
+  SECTIONS.forEach((sec,j)=>{
+    const b=secXY(j);
+    const n=document.createElement("div");
+    n.className="node"; n.dataset.id=sec.id;
+    n.style.left=SEC_X+"px"; n.style.top=b.top+"px";
+    n.innerHTML=`<div class="n-sec"><span class="dot"></span><span class="lab">${sec.label}</span></div>`;
+    wireNode(n,sec.id);
+    canvas.appendChild(n);
+  });
+}
+
+function wireNode(el,id){
+  el.addEventListener("mouseenter",()=>highlight(id));
+  el.addEventListener("mouseleave",()=>highlight(selId));
+  el.addEventListener("click",()=>{ selId=id; highlight(id); renderDetail(id);
+    document.querySelectorAll(".node").forEach(n=>n.classList.toggle("sel",n.dataset.id===id)); });
+}
+
+/* which ribbons + nodes light up for a given focus id */
+function relatedSet(id){
+  const ribs=new Set(), nodes=new Set();
+  if(!id) return {ribs,nodes,all:true};
+  const inp=INPUTS.find(x=>x.id===id);
+  const sec=SECTIONS.find(x=>x.id===id);
+  if(inp){
+    ribs.add("rib-"+id); ribs.add("rib-scanchap");
+    nodes.add(id); nodes.add("scan"); nodes.add("chapter");
+    inp.sections.forEach(sid=>{ ribs.add("rib-sec-"+sid); nodes.add(sid); });
+  } else if(id==="scan"){
+    INPUTS.forEach(x=>{ ribs.add("rib-"+x.id); nodes.add(x.id); });
+    ribs.add("rib-scanchap"); nodes.add("scan"); nodes.add("chapter");
+  } else if(id==="chapter"){
+    ribs.add("rib-scanchap"); nodes.add("scan"); nodes.add("chapter");
+    SECTIONS.forEach(s=>{ ribs.add("rib-sec-"+s.id); nodes.add(s.id); });
+  } else if(sec){
+    ribs.add("rib-sec-"+id); ribs.add("rib-scanchap");
+    nodes.add(id); nodes.add("chapter"); nodes.add("scan");
+    INPUTS.forEach(x=>{ if(x.sections.includes(id)){ ribs.add("rib-"+x.id); nodes.add(x.id); } });
+  }
+  return {ribs,nodes,all:false};
+}
+
+function highlight(id){
+  /* lens overrides when nothing hovered/selected */
+  let focus=id;
+  if(!focus && lens==="scan") focus="scan";
+  if(!focus && lens==="chapter") focus="chapter";
+
+  const {ribs,nodes,all}=relatedSet(focus);
+  document.querySelectorAll(".ribbon").forEach(r=>{
+    if(all){ r.style.opacity=.42; r.classList.remove("lit"); r.style.strokeWidth=r.id==="rib-scanchap"?9:3; }
+    else if(ribs.has(r.id)){ r.style.opacity=1; r.classList.add("lit");
+      r.style.strokeWidth=r.id==="rib-scanchap"?11:5; }
+    else{ r.style.opacity=.08; r.classList.remove("lit");
+      r.style.strokeWidth=r.id==="rib-scanchap"?9:3; }
+  });
+  document.querySelectorAll(".node").forEach(n=>{
+    if(all) n.classList.remove("dim");
+    else n.classList.toggle("dim",!nodes.has(n.dataset.id));
+  });
+}
+
+/* ===================== DETAIL PANEL ===================== */
+const detail=document.getElementById("detail");
+const PHASE_NAME={narrow:"Narrow your focus",gate:"Test the gate",build:"Build the scan"};
+
+function renderDetail(id){
+  const inp=INPUTS.find(x=>x.id===id);
+  const sec=SECTIONS.find(x=>x.id===id);
+  if(inp){
+    const topcol=PHASE_C[inp.phase];
+    detail.innerHTML=`
+      <div class="dt-top" style="background:${topcol}">
+        <div class="dt-kicker">${PHASE_NAME[inp.phase]}</div>
+        <div class="dt-title">${inp.label}</div>
+        <div class="dt-tags"><span class="dt-tag">${inp.due}</span>
+          <span class="dt-tag">${inp.pts}</span></div>
+      </div>
+      <div class="dt-body">
+        <div class="dt-block"><div class="dt-h" style="color:${topcol}">
+          <span class="ic">&#9678;</span>What it really is</div>
+          <div class="dt-p">${inp.decode}</div></div>
+        <div class="dt-block"><div class="dt-h" style="color:${topcol}">
+          <span class="ic">&#9654;</span>What you actually do</div>
+          <div class="dt-p">${inp.action}</div></div>
+        <div class="dt-block"><div class="dt-h" style="color:var(--gate)">
+          <span class="ic">&#9888;</span>The trap</div>
+          <div class="dt-p trap">${inp.trap}</div></div>
+        <div class="dt-block"><div class="dt-h" style="color:var(--scan)">
+          <span class="ic">&#10532;</span>How it feeds your scan</div>
+          <div class="dt-feeds">${inp.feeds}</div></div>
+        <div class="dt-block"><div class="dt-h" style="color:var(--gold)">
+          <span class="ic">&#9633;</span>Where it lands in your chapter</div>
+          <div class="land">${inp.sections.map(sid=>{
+            const s=SECTIONS.find(x=>x.id===sid);
+            return `<span class="lc" data-goto="${sid}">${s.label}</span>`;}).join("")}</div></div>
+        ${inp.readings.length?`<div class="dt-block">
+          <div class="dt-h" style="color:var(--narrow)"><span class="ic">&#9776;</span>
+          Readings behind it</div>
+          ${inp.readings.map(r=>`<div class="rdg"><div class="rc">${r.rc}</div>
+            <div class="rd">${r.rd}</div></div>`).join("")}</div>`:""}
+      </div>`;
+  } else if(id==="scan"){
+    detail.innerHTML=hubHTML("Milestone 1 &middot; Week 9","Environmental Scan","#244c80",[
+      ["&#9678;","What it really is",SCAN.decode,"dt-p"],
+      ["&#10024;","Why it is the whole point",SCAN.why,"dt-p"],
+      ["&#9654;","What it produces",SCAN.produces,"dt-p"],
+      ["&#9829;","The thing to hold onto",SCAN.truth,"dt-feeds"]
+    ]);
+  } else if(id==="chapter"){
+    detail.innerHTML=hubHTML("Milestone 2 &middot; Sep 14","PoP Chapter Draft","#9a6f23",[
+      ["&#9678;","What it really is",CHAPTER.decode,"dt-p"],
+      ["&#10024;","Why it matters",CHAPTER.why,"dt-p"],
+      ["&#9654;","What it produces",CHAPTER.produces,"dt-p"],
+      ["&#9829;","The thing to hold onto",CHAPTER.truth,"dt-feeds"]
+    ]);
+  } else if(sec){
+    const builders=INPUTS.filter(x=>x.sections.includes(id));
+    detail.innerHTML=`
+      <div class="dt-top" style="background:#9a6f23">
+        <div class="dt-kicker">A section of your PoP chapter</div>
+        <div class="dt-title">${sec.label}</div>
+      </div>
+      <div class="dt-body">
+        <div class="dt-block"><div class="dt-h" style="color:var(--gold)">
+          <span class="ic">&#9633;</span>This part of the chapter is built by</div>
+          <div class="dt-p">These assignments are not busywork. Each one becomes raw material for
+          this exact section. Write them well now and this section is mostly drafted.</div></div>
+        ${builders.map(b=>`<div class="rdg" style="cursor:pointer" data-goto="${b.id}">
+          <div class="rc">${b.label}</div>
+          <div class="rd">${b.decode}</div></div>`).join("")}
+      </div>`;
+  }
+  /* wire cross-links */
+  detail.querySelectorAll("[data-goto]").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const gid=el.dataset.goto; selId=gid; highlight(gid); renderDetail(gid);
+      document.querySelectorAll(".node").forEach(n=>n.classList.toggle("sel",n.dataset.id===gid));
+      document.getElementById("mapScroll").scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  });
+}
+
+function hubHTML(kicker,title,bg,blocks){
+  return `<div class="dt-top" style="background:${bg}">
+      <div class="dt-kicker">${kicker}</div>
+      <div class="dt-title">${title}</div></div>
+    <div class="dt-body">
+      ${blocks.map(b=>`<div class="dt-block">
+        <div class="dt-h" style="color:${bg}"><span class="ic">${b[0]}</span>${b[1]}</div>
+        <div class="${b[3]}">${b[2]}</div></div>`).join("")}
+    </div>`;
+}
+
+/* ===================== SCOPING FUNNEL ===================== */
+const funnelEl=document.getElementById("funnel");
+const fnDetail=document.getElementById("fnDetail");
+let fnStep=0, fnTimer=null;
+const FN_COLORS=["var(--red)","var(--gate)","var(--gate)","var(--build)","var(--build)","var(--scan)","var(--draft)"];
+
+function buildFunnel(){
+  funnelEl.innerHTML=FUNNEL.map((s,i)=>{
+    const w=96-i*8; /* narrowing widths */
+    return `<div class="fband" data-step="${i}" style="width:${w}%;background:${FN_COLORS[i]}">
+      <span class="fnum">${i+1}</span><span class="ftxt">${s.t}</span></div>`;
+  }).join("");
+  funnelEl.querySelectorAll(".fband").forEach(b=>{
+    b.addEventListener("click",()=>{ stopPlay(); fnStep=+b.dataset.step; renderFunnel(); });
+  });
+}
+
+function renderFunnel(){
+  funnelEl.querySelectorAll(".fband").forEach((b,i)=>b.classList.toggle("active",i===fnStep));
+  const s=FUNNEL[fnStep];
+  document.getElementById("fnCount").textContent=(fnStep+1)+" / 7";
+  fnDetail.innerHTML=`
+    <div class="fn-stage-k">${s.k} of 7</div>
+    <div class="fn-stage-t">${s.t}</div>
+    <div class="probcard" style="background:${s.bg};border-color:${s.border}">
+      <div class="pstatus" style="color:${s.color}">
+        <span>&#9679;</span>${s.status}</div>
+      <div class="ptext">${s.prob}</div>
+    </div>
+    <div class="scopemeter">
+      <div class="sm-lab"><span>Vague topic</span><span>Scannable problem</span></div>
+      <div class="sm-track"><div class="sm-fill" style="width:${s.scope}%;background:${s.color}"></div></div>
+    </div>
+    <div class="fn-changed"><b>What just changed:</b> ${s.changed}</div>
+    <div class="fn-ask"><div class="fa-h">Ask yourself</div>
+      <ul>${s.ask.map(q=>`<li>${q}</li>`).join("")}</ul></div>
+    <div class="fn-rdg-h">The readings that teach this step</div>
+    ${s.readings.map(r=>`<div class="rdg"><div class="rc">${r.rc}</div>
+      <div class="rd">${r.rd}</div></div>`).join("")}`;
+}
+function stopPlay(){ if(fnTimer){clearInterval(fnTimer);fnTimer=null;}
+  document.getElementById("fnPlay").innerHTML="&#9658; Play"; }
+document.getElementById("fnPlay").addEventListener("click",()=>{
+  if(fnTimer){ stopPlay(); return; }
+  document.getElementById("fnPlay").innerHTML="&#10073;&#10073; Pause";
+  if(fnStep>=6) fnStep=-1;
+  fnTimer=setInterval(()=>{
+    fnStep++; renderFunnel();
+    if(fnStep>=6) stopPlay();
+  },2600);
+  fnStep++; renderFunnel();
+});
+document.getElementById("fnPrev").addEventListener("click",()=>{
+  stopPlay(); fnStep=(fnStep+6)%7; renderFunnel(); });
+document.getElementById("fnNext").addEventListener("click",()=>{
+  stopPlay(); fnStep=(fnStep+1)%7; renderFunnel(); });
+
+/* ===================== JARGON ===================== */
+const jarGrid=document.getElementById("jarGrid");
+const jarPanel=document.getElementById("jarPanel");
+let jarSel=0;
+function buildJargon(){
+  jarGrid.innerHTML=JARGON.map((j,i)=>
+    `<button class="jchip" data-j="${i}">${j.t}</button>`).join("");
+  jarGrid.querySelectorAll(".jchip").forEach(c=>{
+    c.addEventListener("click",()=>{ jarSel=+c.dataset.j; renderJargon(); });
+  });
+}
+function renderJargon(){
+  jarGrid.querySelectorAll(".jchip").forEach((c,i)=>c.classList.toggle("on",i===jarSel));
+  const j=JARGON[jarSel];
+  jarPanel.innerHTML=`<div class="jp-term">${j.t}</div>
+    <div class="jp-body"><div class="jp-plain">${j.p}</div>
+    <div class="jp-why"><b>Why you care.</b> ${j.why}</div></div>`;
+}
+
+/* ===================== RESPONSIVE MAP SCALE ===================== */
+function fitMap(){
+  const scroll=document.getElementById("mapScroll");
+  const avail=scroll.clientWidth;
+  const scale=Math.min(1, avail/CW);
+  canvas.style.transform="translateX(-50%) scale("+scale+")";
+  scroll.style.height=(CH*scale)+"px";
+}
+
+/* ===================== LENS BUTTONS ===================== */
+document.querySelectorAll(".lensbtn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    lens=b.dataset.lens;
+    document.querySelectorAll(".lensbtn").forEach(x=>x.classList.toggle("on",x===b));
+    highlight(selId);
+  });
+});
+
+/* ===================== INIT ===================== */
+buildRibbons();
+buildNodes();
+buildFunnel();
+buildJargon();
+renderFunnel();
+renderJargon();
+renderDetail("scan");
+selId="scan";
+document.querySelectorAll(".node").forEach(n=>n.classList.toggle("sel",n.dataset.id==="scan"));
+highlight("scan");
+fitMap();
+window.addEventListener("resize",fitMap);
+</script>
+</body>
+</html>
